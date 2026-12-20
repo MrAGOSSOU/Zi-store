@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --zi-ivory: #f4efe6;
+  --zi-surface: #faf7f1;
+  --zi-sand: #ebe3d5;
+  --zi-beige: #dfd4c2;
+  --zi-forest: #1e3a2b;
+  --zi-deep: #12271c;
+  --zi-eucalyptus: #4d6b47;
+  --zi-sage-soft: #e4eadf;
+  --zi-amber: #a68246;
+  --zi-rose: #b8295b;
+  --zi-blush: #f2e5e7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--zi-ivory);
+    color: var(--zi-forest);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--zi-ivory);
+    color: var(--zi-forest);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Évite le zoom automatique brusque d'iOS Safari sur les champs de formulaire mobile */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.botanical-glass {
+  background: rgba(244, 239, 230, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.botanical-glass-solid {
+  background: rgba(244, 239, 230, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@keyframes ziHaloBreathe {
+  0%,
+  100% {
+    opacity: 0.88;
+    filter: drop-shadow(0 0 16px rgba(221, 235, 98, 0.6));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 28px rgba(221, 235, 98, 0.92));
+  }
+}
+
+@keyframes ziLightDrift {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+
+.zi-halo-pulse {
+  animation: ziHaloBreathe 7.5s ease-in-out infinite;
+}
+
+.zi-light-drift {
+  animation: ziLightDrift 11s ease-in-out infinite;
+}
+
+.zi-animations-paused,
+.zi-animations-paused * {
+  animation-play-state: paused !important;
+}
