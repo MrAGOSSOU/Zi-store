@@ -270,7 +270,7 @@ export function Header({ solidByDefault = false }: HeaderProps) {
         </div>
       </div>
 
-      {/* Menu Mobile élégant */}
+      {/* Menu Mobile élégant en verre dépoli haute lisibilité */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -278,31 +278,57 @@ export function Header({ solidByDefault = false }: HeaderProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="lg:hidden absolute top-full inset-x-0 bg-surface/98 backdrop-blur-xl border-b border-beige shadow-botanical-lg"
+            className={`lg:hidden absolute top-full inset-x-0 backdrop-blur-xl border-b shadow-botanical-lg transition-colors ${
+              scrolled
+                ? 'bg-[#FAF7F1]/92 border-beige'
+                : 'bg-[#0C2918]/72 border-white/15'
+            }`}
           >
             <div className="px-6 py-5 flex flex-col gap-2">
               <Link
                 href="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 text-sm font-medium text-forest border-b border-beige/60"
+                className={`py-2.5 text-sm font-semibold border-b transition-colors ${
+                  scrolled
+                    ? 'text-forest border-beige/70'
+                    : 'text-white border-white/15'
+                }`}
               >
                 Accueil
               </Link>
 
-              <div className="py-2.5 border-b border-beige/60">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brandrose mb-2">
+              <div
+                className={`py-2.5 border-b ${
+                  scrolled ? 'border-beige/70' : 'border-white/15'
+                }`}
+              >
+                <p
+                  className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-2 ${
+                    scrolled ? 'text-brandrose' : 'text-[#DDEB62]'
+                  }`}
+                >
                   Nos collections
                 </p>
-                <div className="pl-2 flex flex-col gap-1">
+                <div className="pl-2 flex flex-col gap-1.5">
                   {COLLECTION_ANCHORS.map((col) => (
                     <Link
                       key={col.href}
                       href={col.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="py-1.5 text-sm font-serif text-base font-medium text-forest hover:text-natural flex items-center justify-between"
+                      className={`py-1.5 font-serif text-base font-semibold flex items-center justify-between gap-3 transition-colors ${
+                        scrolled
+                          ? 'text-forest hover:text-natural'
+                          : 'text-white hover:text-[#DDEB62]'
+                      }`}
                     >
                       <span>{col.label}</span>
-                      <span className="font-sans text-[11px] text-forest/55">{col.sub}</span>
+                      <span
+                        className={`font-sans text-[11px] font-medium shrink-0 ${
+                          scrolled ? 'text-forest/70' : 'text-white/80'
+                        }`}
+                      >
+                        {col.sub}
+                      </span>
                     </Link>
                   ))}
                 </div>
@@ -311,28 +337,44 @@ export function Header({ solidByDefault = false }: HeaderProps) {
               <Link
                 href="/#tous-nos-kits"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 text-sm font-medium text-forest border-b border-beige/60"
+                className={`py-2.5 text-sm font-semibold border-b transition-colors ${
+                  scrolled
+                    ? 'text-forest border-beige/70'
+                    : 'text-white border-white/15'
+                }`}
               >
                 Tous nos kits
               </Link>
               <Link
                 href="/notre-univers"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 text-sm font-medium text-forest border-b border-beige/60"
+                className={`py-2.5 text-sm font-semibold border-b transition-colors ${
+                  scrolled
+                    ? 'text-forest border-beige/70'
+                    : 'text-white border-white/15'
+                }`}
               >
                 Notre univers
               </Link>
               <Link
                 href="/contact"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 text-sm font-medium text-forest border-b border-beige/60"
+                className={`py-2.5 text-sm font-semibold border-b transition-colors ${
+                  scrolled
+                    ? 'text-forest border-beige/70'
+                    : 'text-white border-white/15'
+                }`}
               >
                 Contact
               </Link>
               <Link
                 href="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2 text-xs font-medium text-forest/65"
+                className={`py-2 text-xs font-medium transition-colors ${
+                  scrolled
+                    ? 'text-forest/75 hover:text-forest'
+                    : 'text-white/80 hover:text-white'
+                }`}
               >
                 Connexion administrateur
               </Link>
@@ -342,7 +384,11 @@ export function Header({ solidByDefault = false }: HeaderProps) {
                   setMobileMenuOpen(false);
                   openDirectOrder('kit-minceur-vip', 1);
                 }}
-                className="mt-2 w-full rounded-full bg-forest text-ivory py-3 text-xs font-semibold uppercase tracking-[0.14em] hover:bg-deep transition-colors"
+                className={`mt-2 w-full rounded-full py-3.5 text-xs font-bold uppercase tracking-[0.14em] transition-colors ${
+                  scrolled
+                    ? 'bg-forest text-ivory hover:bg-deep'
+                    : 'bg-[#62A733] text-white hover:bg-[#75BE3F] shadow-[0_10px_24px_-6px_rgba(98,167,51,0.75)]'
+                }`}
               >
                 Commander un kit
               </button>
