@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs';
+import { createRequire } from 'module';
 import path from 'path';
 import type Database from 'better-sqlite3';
 import { Pool, type PoolClient } from 'pg';
@@ -773,9 +774,10 @@ function getSqliteDb(): Database.Database {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
     }
-    // Chargement dynamique : évite toute compilation SQLite native lorsqu'on tourne sur Supabase/Vercel
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const BetterSqlite3 = require('better-sqlite3') as typeof Database;
+    // Chargement dynamique via Node createRequire : évite la résolution statique Webpack sur Vercel (où Supabase Postgres est utilisé)
+    const runtimeRequire = createRequire(import.meta.url);
+    const sqliteModuleName = ['better', 'sqlite3'].join('-');
+    const BetterSqlite3 = runtimeRequire(sqliteModuleName) as typeof Database;
     const db = new BetterSqlite3(DB_PATH);
     initializeSqlite(db);
     globalForDb.__ziSqliteDb = db;
