@@ -221,18 +221,38 @@ function normalizeRowNumbers<T>(row: Record<string, unknown>): T {
 // ============================================================================
 // INITIALISATION POSTGRES / SUPABASE
 // ============================================================================
+function buildSanitizedPgConfig(rawUrl: string): {
+  connectionString: string;
+  ssl: false | { rejectUnauthorized: false };
+} {
+  let cleaned = rawUrl.trim().replace(/^["']|["']$/g, '');
+  const isLocal = cleaned.includes('localhost') || cleaned.includes('127.0.0.1');
+  try {
+    const parsed = new URL(cleaned);
+    // pg v8.20+ : sslmode=require dans l'URI peut écraser rejectUnauthorized:false sur le pooler Supabase
+    parsed.searchParams.delete('sslmode');
+    parsed.searchParams.delete('uselibpqcompat');
+    cleaned = parsed.toString();
+  } catch {
+    // Garde l'URL brute si le mot de passe contient des caractères spéciaux non encodés
+  }
+  return {
+    connectionString: cleaned,
+    ssl: isLocal ? false : { rejectUnauthorized: false },
+  };
+}
+
 function getPgPool(): Pool {
   if (!globalForDb.__ziPgPool) {
     const connectionString = getPostgresUrl();
     if (!connectionString) {
       throw new Error('DATABASE_URL is not configured.');
     }
-    const isLocal =
-      connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
+    const cfg = buildSanitizedPgConfig(connectionString);
 
     globalForDb.__ziPgPool = new Pool({
-      connectionString,
-      ssl: isLocal ? false : { rejectUnauthorized: false },
+      connectionString: cfg.connectionString,
+      ssl: cfg.ssl,
       max: 5,
       idleTimeoutMillis: 20000,
       connectionTimeoutMillis: 10000,
@@ -244,7 +264,12 @@ function getPgPool(): Pool {
 async function initializePostgres(pool: Pool): Promise<void> {
   const client = await pool.connect();
   try {
-    await client.query(`
+    // Vérifie si le schéma a déjà été appliqué (via supabase/schema.sql / migration) pour éviter DDL inutile au cold-start
+    const regCheck = await client.query<{ tbl: string | null }>(
+      "SELECT to_regclass('public.admin_sessions')::text AS tbl"
+    );
+    if (!regCheck.rows[0]?.tbl) {
+      await client.query(`
       CREATE TABLE IF NOT EXISTS collections (
         slug TEXT PRIMARY KEY,
         title TEXT NOT NULL,
@@ -371,6 +396,7 @@ async function initializePostgres(pool: Pool): Promise<void> {
       ALTER TABLE admin_users ENABLE ROW LEVEL SECURITY;
       ALTER TABLE admin_sessions ENABLE ROW LEVEL SECURITY;
     `);
+    }
 
     // Synchronisation collections & 7 kits officiels
     await client.query('BEGIN');
@@ -485,8 +511,13 @@ async function initializePostgres(pool: Pool): Promise<void> {
 async function ensurePgReady(): Promise<Pool> {
   const pool = getPgPool();
   if (!globalForDb.__ziPgInitPromise) {
-    globalForDb.__ziPgInitPromise = initializePostgres(pool).catch((err) => {
+    globalForDb.__ziPgInitPromise = initializePostgres(pool).catch((err: unknown) => {
       globalForDb.__ziPgInitPromise = undefined;
+      const e = err as { code?: string; message?: string };
+      console.error('[ZI STORE DB INIT ERROR]', {
+        code: e?.code || 'UNKNOWN',
+        message: e?.message || 'Database initialization failed',
+      });
       throw err;
     });
   }
