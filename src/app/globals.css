@@ -100,3 +100,60 @@
 .zi-animations-paused * {
   animation-play-state: paused !important;
 }
+
+/* Animations premium du bouton flottant WhatsApp */
+@keyframes ziWaRipple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes ziWaFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes ziWaShimmer {
+  0%,
+  72% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.zi-wa-ripple {
+  animation: ziWaRipple 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.zi-wa-ripple-delay {
+  animation: ziWaRipple 2.8s cubic-bezier(0.22, 1, 0.36, 1) 1.4s infinite;
+}
+
+.zi-wa-float {
+  animation: ziWaFloat 4.2s ease-in-out infinite;
+}
+
+.zi-wa-shimmer {
+  animation: ziWaShimmer 5.2s ease-in-out infinite;
+}
